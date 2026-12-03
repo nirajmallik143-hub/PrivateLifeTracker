@@ -11,6 +11,27 @@ PrivateLifeTracker includes a React tracker with encrypted local autosave and a 
 - A service worker for offline app-shell caching
 - A GitHub Pages workflow for publishing the root site
 
+## Features
+
+- Animated 3D background built with [Three.js](https://threejs.org/), lazy-loaded and skipped automatically when WebGL is unavailable; it respects `prefers-reduced-motion`
+- Responsive dashboard summary cards (steps, sleep, focus, custom metrics) above the tracker panels
+- Installable PWA presentation (manifest, theme colour)
+- Encrypted local autosave (AES-256-GCM, IndexedDB), unchanged
+
+## Architecture
+
+```text
+React UI (App.tsx, ThreeBackground.tsx)
+   │ updateData()
+   ▼
+TrackerProvider (store/trackerStore.tsx)  ── 400ms debounce ──▶  encryptedStore.ts
+                                                                   │ AES-256-GCM
+                                                                   ▼
+                                                               IndexedDB (browser only)
+```
+
+There is no backend; all data stays in the browser profile.
+
 ## Project structure
 
 ```text
@@ -54,6 +75,19 @@ Run `npm run test`, `npm run lint`, and `npm run type-check` during development.
 Tracker changes are saved after a 400ms debounce. The tracker encrypts its data with AES-256-GCM before writing it to IndexedDB and displays a save status. The device key is stored in the same browser profile, so this does not protect against a full compromise of that profile. Back up your device for disaster recovery beyond local autosave.
 
 See [Security Architecture](./docs/SECURITY.md) and [Encryption Details](./docs/ENCRYPTION.md).
+
+## Development
+
+From the repository root: `npm run dev`, `npm run build`, `npm run lint`, `npm run test`, `npm run type-check`. The Three.js scene lives in `frontend/src/ThreeBackground.tsx` and is code-split from the main bundle.
+
+## Security
+
+- Tracker data is encrypted before it is stored; the device key lives in the same browser profile.
+- No data is sent to any server. Review [Security Architecture](./docs/SECURITY.md) before deploying.
+
+## Deploy on Vercel
+
+`vercel.json` configures the React tracker build (`frontend/dist`). See [Deployment](./docs/DEPLOYMENT.md) for Vercel and GitHub Pages details.
 
 ## Deploy on GitHub Pages
 
