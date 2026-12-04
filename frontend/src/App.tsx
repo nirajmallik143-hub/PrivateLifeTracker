@@ -1,8 +1,5 @@
-import { lazy, Suspense } from 'react'
 import './App.css'
 import { useTrackerStore } from './store/trackerStore.tsx'
-
-const ThreeBackground = lazy(() => import('./ThreeBackground.tsx'))
 
 function App() {
   const {
@@ -15,19 +12,7 @@ function App() {
     removeCustomMetric,
   } = useTrackerStore()
 
-  const customMetricCount = data.customMetrics.length
-  const summaryCards = [
-    { label: 'Steps', value: data.health.steps },
-    { label: 'Sleep hours', value: data.health.sleepHours },
-    { label: 'Focus minutes', value: data.productivity.focusMinutes },
-    { label: 'Custom metrics', value: String(customMetricCount) },
-  ]
-
   return (
-    <>
-    <Suspense fallback={null}>
-      <ThreeBackground />
-    </Suspense>
     <main className="app-shell">
       <header className="app-header">
         <div>
@@ -47,15 +32,6 @@ function App() {
           {saveMessage}
         </div>
       </header>
-
-      <section aria-label="Dashboard summary" className="summary-cards">
-        {summaryCards.map((card) => (
-          <article className="summary-card" key={card.label}>
-            <span className="summary-card__label">{card.label}</span>
-            <strong className="summary-card__value">{card.value || '—'}</strong>
-          </article>
-        ))}
-      </section>
 
       <section className="grid">
         <article className="panel">
@@ -288,7 +264,6 @@ function App() {
         </div>
       </section>
     </main>
-    </>
   )
 }
 
